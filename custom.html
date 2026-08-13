@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macadons — Custom Printed Macarons</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
+<style>
+  body{background:#eceae4;}
+  .page{max-width:760px;margin:24px auto;background:#fff;border:6px solid var(--bamboo);padding:24px;}
+  .back{font-size:12px;color:var(--ube);text-decoration:none;font-weight:600;}
+  .pglogo{display:block;margin:8px auto 2px;overflow:hidden;text-indent:-999px;}
+  .kicker{text-align:center;font-size:11px;letter-spacing:3px;color:var(--bamboo);margin-bottom:18px;}
+  h2{font-size:15px;font-weight:600;margin:22px 0 6px;}
+  .hint{font-size:12px;color:#8a8a8a;margin:0 0 10px;}
+  .sizes{display:flex;gap:10px;}
+  .sizes button{flex:1;padding:12px;border:2px solid var(--matcha);border-radius:8px;background:#fff;color:var(--slate);font-family:inherit;font-size:13px;cursor:pointer;}
+  .sizes button.on{border-color:var(--bamboo);background:var(--bamboo);color:#fff;font-weight:600;}
+  .sizes small{display:block;font-weight:400;font-size:12px;margin-top:2px;}
+  .doz{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;visibility:hidden;}
+  .doz button{width:32px;height:32px;border:1px solid var(--matcha);border-radius:6px;background:#fff;cursor:pointer;font-size:16px;color:var(--slate);}
+  .count{font-size:12px;color:var(--bamboo);font-weight:600;float:right;}
+  .slots{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;}
+  @media(max-width:560px){.slots{grid-template-columns:repeat(4,1fr);}}
+  .slotwrap{position:relative;}
+  .slot{width:100%;aspect-ratio:1;border-radius:50%;background:var(--shell);border:2px dashed var(--matcha);cursor:pointer;display:block;}
+  .slot.sel{border:2px solid var(--ube);}
+  .slot.locked{opacity:.35;cursor:default;}
+  .lock{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#b8b3a6;font-size:15px;pointer-events:none;}
+  .num{position:absolute;top:-4px;left:-4px;background:#9cb092;color:#fff;font-size:10px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;pointer-events:none;}
+  .proofpick{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px;}
+  .proofpick label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;cursor:pointer;border:1px solid var(--matcha);border-radius:8px;padding:8px;background:#fff;}
+  .proofpick canvas{width:44px;height:44px;border-radius:50%;background:var(--shell);}
+  .prooffree1{font-size:11px;color:#6b8a5e;margin:2px 0 0;}
+  .editor{background:var(--paper);border:1px solid var(--matcha);border-radius:12px;padding:16px;margin-top:14px;display:none;}
+  .editor.open{display:block;}
+  .edhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;font-weight:600;}
+  .edhead button{border:none;background:none;cursor:pointer;font-size:18px;color:var(--slate);line-height:1;}
+  .edbody{display:flex;gap:18px;flex-wrap:wrap;}
+  canvas#cv{border-radius:50%;background:var(--shell);cursor:grab;touch-action:none;max-width:100%;}
+  .cvhint{font-size:11px;color:#8a8a8a;text-align:center;margin-top:4px;max-width:280px;}
+  .ctrls{flex:1;min-width:220px;font-size:12px;}
+  .ctrls label{display:block;margin:8px 0 2px;}
+  .ctrls input[type=range]{width:100%;}
+  .ctrls input[type=text]{width:100%;font-size:13px;padding:7px 9px;border:1px solid var(--matcha);border-radius:6px;font-family:inherit;}
+  .ctrls select{font-size:12px;padding:6px;border:1px solid var(--matcha);border-radius:6px;font-family:inherit;background:#fff;}
+  .trow{display:flex;gap:8px;align-items:center;margin:6px 0;}
+  .tbtns{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:8px 0 4px;}
+  .tbtns button{padding:3px 9px;border:1px solid var(--matcha);border-radius:6px;background:#fff;font-size:11px;cursor:pointer;font-family:inherit;color:var(--slate);}
+  .tbtns button.on{border-color:var(--ube);background:var(--ube);color:#fff;}
+  .ghost{padding:8px 12px;border:1px solid var(--bamboo);border-radius:6px;background:#fff;color:var(--slate);font-size:12px;cursor:pointer;font-family:inherit;}
+  .ghost.gray{border-color:var(--matcha);color:#8a8a8a;}
+  .warn{display:none;font-size:11px;color:#a05a2c;margin-top:8px;}
+  .quote{background:var(--paper);border-radius:12px;padding:14px 16px;}
+  .quote table{width:100%;font-size:13px;border-collapse:collapse;}
+  .quote td{padding:3px 0;}
+  .quote .tot td{font-weight:600;border-top:1px solid var(--matcha);padding-top:6px;}
+  .chk{display:flex;gap:8px;font-size:12px;align-items:flex-start;margin:8px 0;cursor:pointer;line-height:1.5;}
+  .chk input{margin-top:2px;}
+  .submit{width:100%;padding:14px;border:none;border-radius:8px;background:var(--ube);color:#fff;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:1px;cursor:pointer;margin-top:8px;}
+  .submit:focus-visible,.sizes button:focus-visible,.slot:focus-visible{outline:3px solid var(--ube);outline-offset:2px;}
+  .ok{display:none;margin-top:12px;background:#eef3ea;border-radius:8px;padding:14px;font-size:13px;color:#3f5a35;}
+  .err{display:none;margin-top:12px;font-size:12px;color:#a03030;}
+</style>
+</head>
+<body>
+<main class="page">
+  <a class="back" href="/">← Back to Macadons</a>
+  <span class="logo pglogo" style="width:200px;height:60px;">Macadons</span>
+  <div class="kicker">CUSTOM PRINTED MACARONS</div>
+
+  <h2>1. Choose your order size</h2>
+  <div class="sizes">
+    <button id="size6" class="on" type="button">6 macarons<small>up to 6 unique prints</small></button>
+    <button id="size12" type="button">Dozen or more<small>up to 12 unique prints</small></button>
+  </div>
+  <div class="doz" id="dozRow">
+    <span>How many dozen of this design set?</span>
+    <button id="dm" type="button" aria-label="Fewer dozen">−</button>
+    <span id="dozOut" style="font-size:16px;font-weight:600;min-width:24px;text-align:center;">1</span>
+    <button id="dp" type="button" aria-label="More dozen">+</button>
+  </div>
+
+  <h2>2. Design your prints <span class="count" id="count">6 of 12 slots active</span></h2>
+  <p class="hint">Tap a circle to design it. Keep important content inside the amber line — our smallest macarons are 1.85 inches. Locked circles unlock with dozen+ orders.</p>
+  <div class="slots" id="slots"></div>
+
+  <section class="editor" id="editor" aria-label="Design editor">
+    <div class="edhead"><span>Editing print <span id="edNum">1</span></span><button id="close" type="button" aria-label="Close editor">×</button></div>
+    <div class="edbody">
+      <div>
+        <canvas id="cv" width="280" height="280"></canvas>
+        <div class="cvhint">drag image or any text line to position<br><span style="color:#9cb092;">green dashes</span> = print edge · <span style="color:#c08a3e;">amber dashes</span> = 1.85" safe zone</div>
+      </div>
+      <div class="ctrls">
+        <label for="up">Image</label>
+        <input type="file" id="up" accept="image/*">
+        <label for="sc">Image size <span id="scOut">100%</span> <span style="color:#8a8a8a;font-weight:400;">(100% = fits the circle)</span></label>
+        <input type="range" id="sc" min="10" max="300" value="100" step="1">
+        <label for="rot">Image rotate <span id="rotOut">0°</span></label>
+        <input type="range" id="rot" min="-180" max="180" value="0" step="1">
+        <div style="border-top:1px solid #e3e0d6;margin-top:10px;">
+          <div class="tbtns"><strong style="font-size:12px;">Text lines</strong><span id="tlist" style="display:contents;"></span><button id="add" type="button">+ Add line</button></div>
+          <div id="tfields" style="display:none;">
+            <input type="text" id="txt" maxlength="24" placeholder="Happy Birthday!">
+            <div class="trow">
+              <select id="fnt"><option value="Montserrat">Clean sans</option><option value="Pacifico">Script</option><option value="Georgia">Serif</option></select>
+              <input type="color" id="clr" value="#5d5b5e" aria-label="Text color" style="width:44px;height:32px;border:1px solid var(--matcha);border-radius:6px;padding:2px;background:#fff;">
+              <button id="del" class="ghost gray" type="button" aria-label="Delete text line">Delete</button>
+            </div>
+            <label for="tsz">Text size <span id="tszOut">26</span></label>
+            <input type="range" id="tsz" min="12" max="60" value="26" step="1">
+            <label for="crv">Curve <span id="crvOut">0</span></label>
+            <input type="range" id="crv" min="-100" max="100" value="0" step="1">
+          </div>
+        </div>
+        <div class="trow" style="margin-top:10px;">
+          <button id="dupe" class="ghost" type="button">Duplicate to</button><input type="number" id="dupN" min="1" value="1" style="width:52px;font-size:13px;padding:6px;border:1px solid var(--matcha);border-radius:6px;font-family:inherit;" aria-label="How many empty circles to fill"><span style="font-size:12px;color:#8a8a8a;">empty circle(s)</span>
+          <button id="clear" class="ghost gray" type="button">Clear</button>
+        </div>
+        <div class="warn" id="resWarn">⚠ Low resolution image — this may print blurry.</div>
+      </div>
+    </div>
+  </section>
+
+  <h2>3. Your quote</h2>
+  <div class="quote">
+    <table>
+      <tr><td>Macarons (<span id="qMac">6</span> × box + custom printing)</td><td style="text-align:right;" id="qBase">$34.00</td></tr>
+      <tr id="proofRow" style="display:none;"><td>Printed sample proofs (<span id="qImgs">0</span> selected)</td><td style="text-align:right;" id="qProof">$0.00</td></tr>
+      <tr class="tot"><td>Total</td><td style="text-align:right;" id="qTot">$34.00</td></tr>
+    </table>
+  </div>
+  <div id="proofSection" style="display:none;">
+    <p class="hint" style="margin-top:12px;">Want to see one printed first? Pick which prints to proof — we print each on a real macaron and email you a photo before the full run ($4 per print, one round: approve or edit and resubmit).</p>
+    <div class="proofpick" id="proofPick"></div>
+    <p class="prooffree1" id="proofFreeNote" style="display:none;"></p>
+  </div>
+
+  <div class="note" style="margin-top:16px;">Please order custom prints <b>at least 2 weeks ahead</b>. Orders with less than 2 weeks' notice may incur a rush fee; next-day and same-day are sometimes possible based on availability. We'll confirm your date after you submit.</div>
+  <h2>4. Approve and submit</h2>
+  <label class="chk"><input type="checkbox" id="ck1">I own or have permission to use the images I uploaded.</label>
+  <label class="chk"><input type="checkbox" id="ck2">I approve these designs as final. My order will print exactly as shown in the preview. Printed colors may vary slightly from screen and fine details may soften at macaron size. No revisions after submission.</label>
+  <button class="submit" id="submit" type="button">SUBMIT ORDER REQUEST</button>
+  <div class="ok" id="confirm">✓ Request received. Our team gets your designs and print-ready file by email and will confirm your order and pickup date. <span class="joy">Filled with joy!</span></div>
+  <div class="err" id="err"></div>
+</main>
+<button class="bugbtn" id="bugbtn" type="button">🐞 Report a bug</button>
+
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);};
+var S={size:6,doz:1,sel:-1,tsel:-1,slots:[],proofs:new Set()};
+for(var i=0;i<12;i++)S.slots.push(blank());
+function blank(){return{img:null,iw:0,ih:0,x:0,y:0,sc:1,fit:1,pct:100,rot:0,texts:[]};}
+function newText(){return{str:'Your text',fnt:'Montserrat',clr:'#5d5b5e',size:26,x:0,y:60,curve:0};}
+
+function renderSlots(){
+  var g=$('slots');g.innerHTML='';
+  for(let i=0;i<12;i++){
+    var d=S.slots[i],active=i<S.size;
+    var wrap=document.createElement('div');wrap.className='slotwrap';
+    var c=document.createElement('canvas');c.width=80;c.height=80;
+    c.className='slot'+(i===S.sel?' sel':'')+(active?'':' locked');
+    if(active){c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','Design print '+(i+1));
+      c.onclick=function(){openEd(i);};
+      c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openEd(i);}};}
+    drawDesign(c.getContext('2d'),d,80);
+    if(active&&!d.img&&d.texts.length===0){var x=c.getContext('2d');x.fillStyle='#b8b3a6';x.font='26px Montserrat';x.textAlign='center';x.textBaseline='middle';x.fillText('+',40,42);}
+    wrap.appendChild(c);
+    if(active){var num=document.createElement('div');num.className='num';num.textContent=i+1;wrap.appendChild(num);}
+    if(!active){var lk=document.createElement('div');lk.className='lock';lk.textContent='🔒';wrap.appendChild(lk);}
+    g.appendChild(wrap);
+  }
+  renderProofs();
+}
+function renderProofs(){
+  var wrap=$('proofPick');if(!wrap)return;wrap.innerHTML='';
+  var any=false;
+  for(let i=0;i<S.size;i++){
+    var d=S.slots[i];if(!d.img&&d.texts.length===0){S.proofs.delete(i);continue;}
+    any=true;
+    var lab=document.createElement('label');
+    var mini=document.createElement('canvas');mini.width=44;mini.height=44;
+    drawDesign(mini.getContext('2d'),d,44);
+    var cb=document.createElement('input');cb.type='checkbox';cb.checked=S.proofs.has(i);
+    cb.onchange=function(){if(this.checked)S.proofs.add(i);else S.proofs.delete(i);quote();};
+    var t=document.createElement('span');t.textContent='Print '+(i+1);
+    lab.appendChild(mini);lab.appendChild(t);lab.appendChild(cb);
+    wrap.appendChild(lab);
+  }
+  $('proofSection').style.display=any?'block':'none';
+}
+function drawTextObj(x,t,k){
+  x.save();x.translate(140*k+t.x*k,140*k+t.y*k);x.fillStyle=t.clr;
+  var fs=t.size*k;x.font='600 '+fs+'px '+t.fnt;x.textAlign='center';x.textBaseline='middle';
+  if(!t.curve){x.fillText(t.str,0,0);}
+  else{
+    var R=Math.max(60*k,6000*k/Math.abs(t.curve)),s=t.curve>0?1:-1,ws=[],tot=0;
+    for(var ch of t.str){var w=x.measureText(ch).width;ws.push(w);tot+=w;}
+    x.translate(0,s*R);var a=-(tot/2)/R*s;
+    for(var i=0;i<t.str.length;i++){var half=(ws[i]/2)/R*s;
+      x.save();x.rotate(a+half);x.translate(0,-s*R);x.fillText(t.str[i],0,0);x.restore();a+=(ws[i]/R)*s;}
+  }
+  x.restore();
+}
+function drawDesign(x,d,sz){
+  var k=sz/280;x.clearRect(0,0,sz,sz);x.save();x.beginPath();x.arc(sz/2,sz/2,sz/2,0,7);x.clip();
+  if(d.img){var s=d.sc*k;x.translate(sz/2+d.x*k,sz/2+d.y*k);x.rotate(d.rot*Math.PI/180);
+    var w=d.iw*s,h=d.ih*s;x.drawImage(d.img,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);}
+  d.texts.forEach(function(t){drawTextObj(x,t,k);});x.restore();
+}
+function drawMain(){
+  var c=$('cv'),x=c.getContext('2d'),d=S.slots[S.sel];if(!d)return;
+  drawDesign(x,d,280);
+  x.strokeStyle='#9cb092';x.setLineDash([6,5]);x.lineWidth=1.5;x.beginPath();x.arc(140,140,134,0,7);x.stroke();
+  x.strokeStyle='#c08a3e';x.setLineDash([4,5]);x.beginPath();x.arc(140,140,124,0,7);x.stroke();x.setLineDash([]);
+  if(S.tsel>=0&&d.texts[S.tsel]){var t=d.texts[S.tsel];x.strokeStyle='#663f6c';x.setLineDash([3,3]);x.lineWidth=1;
+    x.strokeRect(140+t.x-55,140+t.y-t.size/2-6,110,t.size+12);x.setLineDash([]);}
+}
+function tButtons(){
+  var w=$('tlist');w.innerHTML='';var d=S.slots[S.sel];if(!d)return;
+  d.texts.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent='Line '+(i+1);
+    b.className=i===S.tsel?'on':'';b.onclick=function(){selText(i);};w.appendChild(b);});
+  $('tfields').style.display=S.tsel>=0?'block':'none';
+}
+function selText(i){
+  S.tsel=i;var t=S.slots[S.sel].texts[i];
+  if(t){$('txt').value=t.str;$('fnt').value=t.fnt;$('clr').value=t.clr;
+    $('tsz').value=t.size;$('tszOut').textContent=t.size;
+    $('crv').value=t.curve;$('crvOut').textContent=t.curve;}
+  tButtons();drawMain();
+}
+function openEd(i){
+  S.sel=i;S.tsel=-1;var d=S.slots[i];
+  $('editor').classList.add('open');$('edNum').textContent=i+1;
+  var pv=d.pct||100;$('sc').value=pv;$('scOut').textContent=pv+'%';
+  $('rot').value=d.rot;$('rotOut').textContent=d.rot+'°';
+  $('resWarn').style.display=(d.img&&d.iw<600)?'block':'none';
+  tButtons();renderSlots();drawMain();syncDupMax();
+  $('editor').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeEd(){S.sel=-1;S.tsel=-1;$('editor').classList.remove('open');renderSlots();}
+function setSize(n){
+  S.size=n;
+  $('size6').className=n===6?'on':'';$('size12').className=n===12?'on':'';
+  $('dozRow').style.visibility=n===12?'visible':'hidden';
+  $('count').textContent=n+' of 12 slots active';
+  if(S.sel>=n)closeEd();renderSlots();quote();
+}
+function uniq(){var n=0;for(var i=0;i<S.size;i++){if(S.slots[i].img||S.slots[i].texts.length)n++;}return n;}
+function quote(){
+  var mac=S.size===6?6:12*S.doz,base=S.size===6?16+6*3:(30+12*3)*S.doz;
+  $('qMac').textContent=mac;$('qBase').textContent='$'+base.toFixed(2);
+  var freeN=S.size===12?Math.floor(S.doz/3):0;
+  var nSel=0;S.proofs.forEach(function(i){if(i<S.size&&(S.slots[i].img||S.slots[i].texts.length))nSel++;});
+  var billable=Math.max(0,nSel-freeN);
+  var pc=billable*4;
+  var note=$('proofFreeNote');
+  if(freeN>0){note.style.display='block';note.textContent='You get '+freeN+' free proof'+(freeN===1?'':'s')+' (1 per 3 dozen). Additional proofs are $4 each.';}
+  else{note.style.display='none';}
+  $('proofRow').style.display=nSel>0?'table-row':'none';
+  $('qImgs').textContent=nSel;
+  $('qProof').textContent=(freeN>0&&nSel>0)?('$'+pc.toFixed(2)+' ('+Math.min(freeN,nSel)+' free)'):('$'+pc.toFixed(2));
+  $('qTot').textContent='$'+(base+pc).toFixed(2);
+}
+function cur(){if(S.sel<0||S.tsel<0)return null;return S.slots[S.sel].texts[S.tsel];}
+
+$('size6').onclick=function(){setSize(6);};
+$('size12').onclick=function(){setSize(12);};
+$('dm').onclick=function(){S.doz=Math.max(1,S.doz-1);$('dozOut').textContent=S.doz;quote();};
+$('dp').onclick=function(){S.doz++;$('dozOut').textContent=S.doz;quote();};
+$('close').onclick=closeEd;
+$('add').onclick=function(){if(S.sel<0)return;var d=S.slots[S.sel],t=newText();t.y=60-d.texts.length*30;d.texts.push(t);selText(d.texts.length-1);renderSlots();quote();};
+$('del').onclick=function(){if(S.sel<0||S.tsel<0)return;S.slots[S.sel].texts.splice(S.tsel,1);S.tsel=-1;tButtons();drawMain();renderSlots();quote();};
+$('up').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){var im=new Image();im.onload=function(){
+    var d=S.slots[S.sel];if(!d)return;
+    d.img=im;d.iw=im.width;d.ih=im.height;
+    d.fit=Math.min(280/im.width,280/im.height);
+    d.pct=100;d.sc=d.fit;d.x=0;d.y=0;
+    $('sc').value=100;$('scOut').textContent='100%';
+    $('resWarn').style.display=im.width<600?'block':'none';
+    drawMain();renderSlots();quote();};im.src=r.result;};
+  r.readAsDataURL(f);
+};
+$('sc').oninput=function(){if(S.sel<0)return;var d=S.slots[S.sel];d.pct=+this.value;d.sc=(d.fit||1)*d.pct/100;$('scOut').textContent=this.value+'%';drawMain();renderSlots();};
+$('rot').oninput=function(){if(S.sel<0)return;S.slots[S.sel].rot=+this.value;$('rotOut').textContent=this.value+'°';drawMain();renderSlots();};
+$('txt').oninput=function(){var t=cur();if(!t)return;t.str=this.value;drawMain();renderSlots();quote();};
+$('fnt').onchange=function(){var t=cur();if(!t)return;t.fnt=this.value;drawMain();renderSlots();};
+$('clr').oninput=function(){var t=cur();if(!t)return;t.clr=this.value;drawMain();renderSlots();};
+$('tsz').oninput=function(){var t=cur();if(!t)return;t.size=+this.value;$('tszOut').textContent=this.value;drawMain();renderSlots();};
+$('crv').oninput=function(){var t=cur();if(!t)return;t.curve=+this.value;$('crvOut').textContent=this.value;drawMain();renderSlots();};
+
+var drag=null,cvEl=$('cv');
+function hitText(px,py){
+  var d=S.slots[S.sel];if(!d)return -1;
+  for(var i=d.texts.length-1;i>=0;i--){var t=d.texts[i];
+    if(Math.abs(px-(140+t.x))<65&&Math.abs(py-(140+t.y))<t.size/2+12)return i;}
+  return -1;
+}
+cvEl.addEventListener('pointerdown',function(e){
+  if(S.sel<0)return;var r=cvEl.getBoundingClientRect();
+  var kx=280/r.width,ky=280/r.height;
+  var px=(e.clientX-r.left)*kx,py=(e.clientY-r.top)*ky;
+  var ti=hitText(px,py),d=S.slots[S.sel];
+  if(ti>=0){selText(ti);drag={mode:'t',sx:e.clientX,sy:e.clientY,ox:d.texts[ti].x,oy:d.texts[ti].y,kx:kx,ky:ky};}
+  else{drag={mode:'i',sx:e.clientX,sy:e.clientY,ox:d.x,oy:d.y,kx:kx,ky:ky};}
+  cvEl.setPointerCapture(e.pointerId);
+});
+cvEl.addEventListener('pointermove',function(e){
+  if(!drag||S.sel<0)return;var d=S.slots[S.sel];
+  var dx=(e.clientX-drag.sx)*drag.kx,dy=(e.clientY-drag.sy)*drag.ky;
+  if(drag.mode==='t'&&S.tsel>=0){d.texts[S.tsel].x=drag.ox+dx;d.texts[S.tsel].y=drag.oy+dy;}
+  else if(drag.mode==='i'){d.x=drag.ox+dx;d.y=drag.oy+dy;}
+  drawMain();
+});
+cvEl.addEventListener('pointerup',function(){drag=null;renderSlots();});
+
+function emptyCount(){var n=0;for(var i=0;i<S.size;i++){if(i!==S.sel){var d=S.slots[i];if(!d.img&&d.texts.length===0)n++;}}return n;}
+function syncDupMax(){var mx=emptyCount();var inp=$('dupN');if(!inp)return;inp.max=mx;if(+inp.value>mx)inp.value=mx;if(mx<1)inp.value=0;if(mx>=1&&+inp.value<1)inp.value=1;}
+$('dupe').onclick=function(){
+  if(S.sel<0)return;var srcD=S.slots[S.sel];
+  var want=parseInt($('dupN').value,10);if(isNaN(want)||want<1)return;
+  var done=0;
+  for(var i=0;i<S.size&&done<want;i++){var d=S.slots[i];
+    if(i!==S.sel&&!d.img&&d.texts.length===0){
+      var cp=blank();cp.img=srcD.img;cp.iw=srcD.iw;cp.ih=srcD.ih;cp.x=srcD.x;cp.y=srcD.y;cp.sc=srcD.sc;cp.fit=srcD.fit;cp.pct=srcD.pct;cp.rot=srcD.rot;
+      cp.texts=srcD.texts.map(function(t){var n={};for(var k in t)n[k]=t[k];return n;});
+      S.slots[i]=cp;done++;}}
+  renderSlots();quote();syncDupMax();
+};
+$('clear').onclick=function(){if(S.sel<0)return;S.slots[S.sel]=blank();S.tsel=-1;$('up').value='';tButtons();drawMain();renderSlots();quote();};
+$('submit').onclick=function(){
+  var e=$('err');e.style.display='none';
+  if(uniq()===0){e.textContent='Add at least one design before submitting.';e.style.display='block';return;}
+  if(!$('ck1').checked||!$('ck2').checked){e.textContent='Check both approval boxes to submit.';e.style.display='block';return;}
+  $('confirm').style.display='block';
+};
+renderSlots();quote();
+})();
+</script>
+<script src="/site.js"></script>
+</body>
+</html>
